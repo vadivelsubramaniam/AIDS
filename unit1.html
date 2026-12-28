@@ -12,6 +12,19 @@ s.append(marks,r2);el('p','Round 2. Design challenge (6 marks): '+ch,r2);
 const t=el('textarea','',r2);t.rows=5;t.placeholder='Claim, evidence, one way it could fail, your safeguard';
 const n=el('input','',r2);n.placeholder='Name and register number';
 const out=el('textarea','',r2);out.rows=6;out.hidden=true;
-el('button','Create my report',r2).onclick=()=>{out.hidden=false;out.value=n.value+'\nTutorial '+(first+i)+': '+title+'\nRound 1: '+score+'/4\n'+t.value;out.select()};
+const note=el('p','',r2);
+el('button','Submit and create my report',r2).onclick=()=>{
+if(!n.value.trim()||t.value.trim().length<30){note.textContent='Enter your name and an answer of at least 30 characters.';return}
+out.hidden=false;out.value=n.value+'\nTutorial '+(first+i)+': '+title+'\nRound 1: '+score+'/4\n'+t.value;out.select();
+note.textContent=i<2?'Completed. Copy your report, then click Next tutorial.':'Unit completed. Copy your report.';unlock(i+1)};
 });
+const S=[...m.querySelectorAll('section')],KEY='progress-'+first;
+let max=0;try{max=Math.min(+localStorage.getItem(KEY)||0,2)}catch(e){}
+let cur=max;
+const back=el('button','Previous tutorial',m),next=el('button','Next tutorial',m);
+function show(){S.forEach((s,k)=>s.hidden=k!==cur);back.hidden=cur===0;next.hidden=cur===2;next.disabled=cur>=max}
+function unlock(k){max=Math.max(max,Math.min(k,2));try{localStorage.setItem(KEY,max)}catch(e){}show()}
+back.onclick=()=>{cur--;show();scrollTo(0,0)};
+next.onclick=()=>{cur++;show();scrollTo(0,0)};
+show();
 </script>
